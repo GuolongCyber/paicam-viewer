@@ -22,16 +22,17 @@ async function boot(){
   const n=Number(r.headers.get('content-length'))
   let d
   if(show&&r.body&&n){
-   d=new Uint8Array(n)
+   const chunks=[]
    const stream=r.body.getReader()
    let offset=0
    while(true){
     const {value,done}=await stream.read()
     if(done)break
-    d.set(value,offset);offset+=value.length
+    chunks.push(value);offset+=value.length
     $('#bar').value=Math.min(.935,.935*offset/n)
     msg('加载三维模型　'+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
    }
+   d=new Uint8Array(await new Blob(chunks).arrayBuffer())
   }else d=new Uint8Array(await r.arrayBuffer())
   return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
  }
