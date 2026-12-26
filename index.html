@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PaiCam · 3D</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f3f6f4">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,sans-serif;color:#153c40;background:#f3f6f4}
+main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:12px;text-align:center}
+h1{font-size:24px;font-weight:750;letter-spacing:-1px;margin:0}h1 i{font-size:13px;letter-spacing:1px;font-style:normal;color:#337870;padding-left:5px}
+img{width:min(100%,970px);border-radius:16px;max-height:65vh;object-fit:contain}
+#note{color:#49686a;font-size:14px;max-width:32em}progress{width:min(72%,300px);height:9px;accent-color:#147671}
+button{cursor:pointer;background:#145b59;color:white;border-radius:22px;padding:10px 22px;border:0;font:inherit}
+iframe{display:block;position:fixed;inset:0;width:100%;height:100dvh;border:0;visibility:hidden} [hidden]{display:none!important}
+</style></head><body><main><h1>PaiCam <i>3D</i></h1><img id="poster" hidden alt="相机预览"><progress id="bar"></progress><div id="note">正在打开三维预览…</div><button hidden id="try">重新加载</button></main><script>
+'use strict'
+const $=s=>document.querySelector(s), msg=s=>$('#note').textContent=s
+let launch=false
+async function boot(){
+ const token=location.hash.slice(1).split('&')[0]
+ if(!/^[0-9a-zA-Z_-]{43}$/.test(token)){$('#bar').hidden=true;msg('请使用带有完整查看密钥的分享链接。');return}
+ if(!window.crypto?.subtle)throw Error('请用 Safari 或 Chrome 打开完整的 HTTPS 链接。')
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
+ const open=async(name,show=false)=>{
+  const r=await fetch(name,{credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!r.ok)throw Error('下载失败，请重试。')
+  const n=Number(r.headers.get('content-length'))
+  let d
+  if(show&&r.body&&n){
+   d=new Uint8Array(n)
+   const stream=r.body.getReader()
+   let offset=0
+   while(true){
+    const {value,done}=await stream.read()
+    if(done)break
+    d.set(value,offset);offset+=value.length
+    $('#bar').value=Math.min(.935,.935*offset/n)
+    msg('加载三维模型　'+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
+   }
+  }else d=new Uint8Array(await r.arrayBuffer())
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
+ }
+ const poster=await open('cover-b4576853b1.bin')
+ $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
+ const raw=await open('model-97c6988782.bin',true)
+ msg('正在准备模型…')
+ const frame=document.createElement('iframe')
+ frame.title='3D viewer';frame.setAttribute('referrerpolicy','no-referrer')
+ frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
+ function ready(){if(launch)return;launch=true;frame.style.visibility='visible';$('main').hidden=true}
+ window.addEventListener('message',evt=>{if(evt.source!==frame.contentWindow)return;if(evt.data==='paicam-ready')ready();else if(evt.data==='retry')location.reload()})
+ frame.srcdoc=new TextDecoder().decode(raw)
+ document.body.append(frame)
+ setTimeout(()=>{if(!launch){$('#bar').hidden=true;msg('三维加载超时，可保留上面的预览图或换用 Safari、Chrome。');$('#try').hidden=false}},25000)
+}
+$('#try').onclick=()=>location.reload()
+addEventListener('hashchange',()=>location.reload())
+boot().catch(e=>{$('#bar').hidden=true;$('#try').hidden=false;msg(e.name==='OperationError'?'链接不完整。请重新复制带 # 后内容的完整链接。':(e.message||'加载失败，请重试。'))})
+</script></body></html>
