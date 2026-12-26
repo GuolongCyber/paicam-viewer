@@ -38,6 +38,7 @@ async function boot(){
  }
  const poster=await open('cover-b4576853b1.bin')
  $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
+ const reader=open("reader-d05a78ba0a.bin").catch(()=>null)
  const raw=await open('model-97c6988782.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
@@ -53,6 +54,8 @@ async function boot(){
  document.body.replaceChildren(...Array.from(doc.body.childNodes,node=>document.importNode(node,true)))
  addEventListener('message',e=>{if(e.source===window&&e.data==='retry')location.reload()})
  for(const code of run){const js=document.createElement('script');js.textContent=code;document.body.append(js);js.remove()}
+ const readerBytes=await reader
+ if(readerBytes){const attach=document.createElement("script");attach.textContent="(function(open){"+new TextDecoder().decode(readerBytes)+"})(window.readSheet)";window.readSheet=open;document.body.append(attach);delete window.readSheet;attach.remove()}
 
 }
 $('#try').onclick=()=>location.reload()
