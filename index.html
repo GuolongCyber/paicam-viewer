@@ -16,8 +16,8 @@ async function boot(){
  if(!/^[0-9a-zA-Z_-]{43}$/.test(token)){$('#bar').hidden=true;msg('请使用带有完整查看密钥的分享链接。');return}
  if(!window.crypto?.subtle)throw Error('请用 Safari 或 Chrome 打开完整的 HTTPS 链接。')
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
- const open=async(name,show=false)=>{
-  const r=await fetch(name,{credentials:'omit',referrerPolicy:'no-referrer'})
+ const open=async(name,show=false,signal)=>{
+  const r=await fetch(name,{signal,credentials:'omit',referrerPolicy:'no-referrer'})
   if(!r.ok)throw Error('下载失败，请重试。')
   const n=Number(r.headers.get('content-length'))
   let d
@@ -29,6 +29,7 @@ async function boot(){
     const {value,done}=await stream.read()
     if(done)break
     chunks.push(value);offset+=value.length
+    if(typeof show==='function'){show(offset,n);continue}
     $('#bar').value=Math.min(.935,.935*offset/n)
     msg('加载三维模型　'+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
    }
@@ -36,9 +37,18 @@ async function boot(){
   }else d=new Uint8Array(await r.arrayBuffer())
   return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
  }
+ if(new URLSearchParams(location.search).get('view')==='print'){
+  const source=await open('bundle-9ab015bb97f3165e.bin',true)
+  const tag=document.createElement('script')
+  tag.textContent='(function(readSiteAsset){'+new TextDecoder().decode(source)+'})(window.__siteReader)'
+  window.__siteReader=open
+  try{document.body.append(tag);tag.remove()}finally{delete window.__siteReader}
+  if(!document.getElementById('printApp'))throw Error('加载失败，请刷新后重试。')
+  return
+ }
  const poster=await open('cover-fefada5297.bin')
  $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
- const reader=open("reader-22356d53eb.bin")
+ const reader=open("reader-b229db4d0c.bin")
  const raw=await open('model-16be8d9083.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
