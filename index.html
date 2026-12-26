@@ -39,7 +39,7 @@ async function boot(){
  const poster=await open('cover-c209bef8fd.bin')
  $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
  const reader=open("reader-0691aa2aed.bin").catch(()=>null)
- const raw=await open('model-dd9ad56ec5.bin',true)
+ const raw=await open('model-6d45a5fc8c.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
  const html=new TextDecoder().decode(raw)
