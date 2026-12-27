@@ -31,14 +31,14 @@ async function boot(){
     chunks.push(value);offset+=value.length
     if(typeof show==='function'){show(offset,n);continue}
     $('#bar').value=Math.min(.935,.935*offset/n)
-    msg('加载三维模型　'+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
+    msg((['print','source','bom'].includes(new URLSearchParams(location.search).get('view'))?'正在打开资料库　':'加载三维模型　')+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
    }
    d=new Uint8Array(await new Blob(chunks).arrayBuffer())
   }else d=new Uint8Array(await r.arrayBuffer())
   return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
  }
- if(new URLSearchParams(location.search).get('view')==='print'){
-  const source=await open('bundle-c9c3af82b48cd7b5.bin',true)
+ if(['print','source','bom'].includes(new URLSearchParams(location.search).get('view'))){
+  const source=await open('bundle-0a3ccec9ca09ebb4.bin',true)
   const tag=document.createElement('script')
   tag.textContent='(function(readSiteAsset){'+new TextDecoder().decode(source)+'})(window.__siteReader)'
   window.__siteReader=open
@@ -48,8 +48,8 @@ async function boot(){
  }
  const poster=await open('cover-0047fa4d19.bin')
  $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
- const reader=open("reader-f5960794ad.bin")
- const raw=await open('model-2e71736353.bin',true)
+ const reader=open("reader-41f3e2497f.bin")
+ const raw=await open('model-6b55807be9.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
  const html=new TextDecoder().decode(raw)
