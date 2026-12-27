@@ -10,7 +10,7 @@ iframe{display:block;position:fixed;inset:0;width:100%;height:100dvh;border:0;vi
 </style></head><body><main><h1>PaiCam <i>3D</i></h1><img id="poster" hidden alt="相机预览"><progress id="bar"></progress><div id="note">正在打开三维预览…</div><button hidden id="try">重新加载</button></main><script>
 'use strict'
 const $=s=>document.querySelector(s), msg=s=>$('#note').textContent=s
-let launch=false
+const isBench=new URLSearchParams(location.search).get('view')==='smt'
 async function boot(){
  const token=location.hash.slice(1).split('&')[0]
  if(!/^[0-9a-zA-Z_-]{43}$/.test(token)){$('#bar').hidden=true;msg('请使用带有完整查看密钥的分享链接。');return}
@@ -31,14 +31,23 @@ async function boot(){
     chunks.push(value);offset+=value.length
     if(typeof show==='function'){show(offset,n);continue}
     $('#bar').value=Math.min(.935,.935*offset/n)
-    msg((['print','source','bom'].includes(new URLSearchParams(location.search).get('view'))?'正在打开资料库　':'加载三维模型　')+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
+    msg((isBench?'正在打开工作台　':['print','source','bom'].includes(new URLSearchParams(location.search).get('view'))?'正在打开资料库　':'加载三维模型　')+(offset/1048576).toFixed(1)+' / '+(n/1048576).toFixed(1)+' MB')
    }
    d=new Uint8Array(await new Blob(chunks).arrayBuffer())
   }else d=new Uint8Array(await r.arrayBuffer())
   return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
  }
+ if(isBench){
+  const source=await open('bundle-90ac3de659830dfc.bin',true)
+  const tag=document.createElement('script')
+  tag.textContent='(function(readPlacementAsset){'+new TextDecoder().decode(source)+'})(window.__partReader)'
+  window.__partReader=open
+  try{document.body.append(tag);tag.remove()}finally{delete window.__partReader}
+  if(!document.getElementById('smtApp'))throw Error('工作台打开失败，请刷新。')
+  return
+ }
  if(['print','source','bom'].includes(new URLSearchParams(location.search).get('view'))){
-  const source=await open('bundle-1de8a6718e835cca.bin',true)
+  const source=await open('bundle-66fb070a5e7289b0.bin',true)
   const tag=document.createElement('script')
   tag.textContent='(function(readSiteAsset){'+new TextDecoder().decode(source)+'})(window.__siteReader)'
   window.__siteReader=open
@@ -49,7 +58,7 @@ async function boot(){
  const poster=await open('cover-0047fa4d19.bin')
  $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
  const reader=open("reader-5bd68432e9.bin")
- const raw=await open('model-ef23164601.bin',true)
+ const raw=await open('model-9cf78ad491.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
  const html=new TextDecoder().decode(raw)
