@@ -38,7 +38,7 @@ async function boot(){
   return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
  }
  if(new URLSearchParams(location.search).get('view')==='print'){
-  const source=await open('bundle-06d9d08bc0635052.bin',true)
+  const source=await open('bundle-c9c3af82b48cd7b5.bin',true)
   const tag=document.createElement('script')
   tag.textContent='(function(readSiteAsset){'+new TextDecoder().decode(source)+'})(window.__siteReader)'
   window.__siteReader=open
@@ -49,7 +49,7 @@ async function boot(){
  const poster=await open('cover-0047fa4d19.bin')
  $('#poster').src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));$('#poster').hidden=false
  const reader=open("reader-f5960794ad.bin")
- const raw=await open('model-728c3124cf.bin',true)
+ const raw=await open('model-2e71736353.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
  const html=new TextDecoder().decode(raw)
