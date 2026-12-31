@@ -38,7 +38,7 @@ async function boot(){
   return crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12)},key,d.subarray(12))
  }
  if(isBench){
-  const source=await open('bundle-90ac3de659830dfc.bin',true)
+  const source=await open('bundle-c093b97ec3337046.bin',true)
   const tag=document.createElement('script')
   tag.textContent='(function(readPlacementAsset){'+new TextDecoder().decode(source)+'})(window.__partReader)'
   window.__partReader=open
@@ -47,7 +47,7 @@ async function boot(){
   return
  }
  if(['print','source','bom'].includes(new URLSearchParams(location.search).get('view'))){
-  const source=await open('bundle-da43c717e05f9193.bin',true)
+  const source=await open('bundle-65d223284b1427c7.bin',true)
   const tag=document.createElement('script')
   tag.textContent='(function(readSiteAsset){'+new TextDecoder().decode(source)+'})(window.__siteReader)'
   window.__siteReader=open
@@ -62,7 +62,7 @@ async function boot(){
   if(img){img.src=URL.createObjectURL(new Blob([poster],{type:'image/jpeg'}));img.hidden=false}
  }).catch(()=>{})
  const reader=open("reader-5bd68432e9.bin").catch(()=>null)
- const raw=await open('model-78fabe8a68.bin',true)
+ const raw=await open('model-15c809663e.bin',true)
  msg('正在准备模型…')
  // Use the actual viewport, including during mobile rotation and address-bar resizing.
  const html=new TextDecoder().decode(raw)
@@ -76,10 +76,7 @@ async function boot(){
  for(const css of doc.querySelectorAll('style'))document.head.append(document.importNode(css,true))
  document.body.replaceChildren(...Array.from(doc.body.childNodes,node=>document.importNode(node,true)))
  addEventListener('message',e=>{if(e.source===window&&e.data==='retry')location.reload()})
- window.__deviceAssets={
-  glb:signal=>open('asset-72fbf7fd9cc2c675.bin',false,signal),
-  board:signal=>Promise.all([open('bundle-c1aff2ca5b231f9a.bin',false,signal),open('bundle-c09f8979e910f6c4.bin',false,signal)])
- }
+ window.__deviceAssets={glb:signal=>open('asset-72fbf7fd9cc2c675.bin',false,signal)}
  try{
   for(const code of run){const js=document.createElement('script');js.textContent=code;document.body.append(js);js.remove()}
  }finally{delete window.__deviceAssets}
